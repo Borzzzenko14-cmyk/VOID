@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOID PANEL 8.0</title>
+<style>
+:root{
+ --accent:#a64aff;
+ --accent2:#7133c9;
+ --glow:#a64aff55;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:16px;background:#080610;color:white;
+ font-family:Arial,sans-serif;overflow-x:hidden;
+}
+#particles{
+ position:fixed;inset:0;width:100%;height:100%;
+ z-index:-1;pointer-events:none;
+}
+.app{
+ max-width:480px;margin:15px auto;min-height:650px;
+ padding:17px;background:linear-gradient(145deg,#191126,#0b0912);
+ border:1px solid var(--accent);border-radius:22px;
+ box-shadow:0 0 40px var(--glow);
+ position:relative;
+}
+.header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:900;letter-spacing:4px;color:var(--accent)}
+.badge{font-size:10px;color:var(--accent);border:1px solid var(--accent);padding:7px;border-radius:8px}
+.online{font-size:10px;color:var(--accent);margin-top:8px}
+.layout{display:flex;gap:12px;margin-top:24px}
+.sidebar{width:85px;flex-shrink:0;display:flex;flex-direction:column;gap:10px}
+.nav{
+ padding:14px 5px;text-align:center;border:1px solid #382448;
+ border-radius:12px;background:#21172e;color:#b79acb;
+ font-size:10px;font-weight:bold;cursor:pointer;transition:.2s;
+}
+.nav.active{
+ background:linear-gradient(135deg,var(--accent2),var(--accent));
+ color:white;box-shadow:0 0 15px var(--glow);
+}
+.main{
+ flex:1;min-width:0;background:#ffffff08;
+ border:1px solid #ffffff14;border-radius:16px;
+ padding:15px;backdrop-filter:blur(15px);
+}
+.page{display:none;animation:fade .3s ease}
+.page.active{display:block}
+@keyframes fade{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.heading{font-size:11px;letter-spacing:3px;color:var(--accent);margin:5px 0 18px}
+.card{
+ background:linear-gradient(145deg,#ffffff10,#ffffff04);
+ border:1px solid #ffffff18;border-radius:13px;
+ padding:14px;margin-bottom:12px;
+}
+.stats{display:flex;gap:8px}
+.stat{flex:1;text-align:center}
+.stat strong{display:block;font-size:23px;color:var(--accent)}
+.stat span{font-size:9px;color:#a78ebc}
+.item{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:13px 0;border-bottom:1px solid #ffffff12;
+}
+.name{font-size:12px;font-weight:bold}
+.desc{font-size:9px;color:#9984ac;margin-top:5px}
+.switch{width:39px;height:22px;position:relative;flex-shrink:0}
+.switch input{display:none}
+.track{position:absolute;inset:0;background:#40334e;border-radius:20px;cursor:pointer}
+.track:before{
+ content:"";position:absolute;width:16px;height:16px;
+ left:3px;top:3px;background:white;border-radius:50%;transition:.2s
+}
+input:checked+.track{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+input:checked+.track:before{transform:translateX(17px)}
+button{
+ width:100%;padding:13px;margin-top:12px;
+ background:linear-gradient(90deg,var(--accent2),var(--accent));
+ border:0;border-radius:9px;color:white;font-weight:bold;cursor:pointer;
+}
+.avatar{
+ width:78px;height:78px;border-radius:50%;
+ border:2px solid var(--accent);object-fit:cover;background:#30203f;
+}
+input[type=text]{
+ width:100%;padding:12px;background:#100b19;color:white;
+ border:1px solid var(--accent);border-radius:8px;margin-top:10px;
+}
+input[type=file]{display:none}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.theme{
+ padding:13px;border-radius:10px;border:2px solid #ffffff22;
+ cursor:pointer;text-align:center;font-size:11px;font-weight:bold;
+}
+.theme.active{border-color:white;box-shadow:0 0 12px var(--glow)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.footer{text-align:center;font-size:9px;color:#806991;margin-top:20px}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="app">
+ <div class="header">
+  <div class="logo">VOID</div>
+  <div class="badge">ELITE 8.0</div>
+ </div>
+ <div class="online">● SYSTEM ONLINE</div>
+
+ <div class="layout">
+  <div class="sidebar">
+   <div class="nav active" onclick="openPage('home',this)">⌂<br>HOME</div>
+   <div class="nav" onclick="openPage('profile',this)">◎<br>PROFILE</div>
+   <div class="nav" onclick="openPage('settings',this)">⚙<br>SETTINGS</div>
+   <div class="nav" onclick="openPage('about',this)">ⓘ<br>ABOUT</div>
+  </div>
+
+  <div class="main">
+   <div id="home" class="page active">
+    <div class="heading">DASHBOARD</div>
+    <div class="card stats">
+     <div class="stat"><strong id="launches">0</strong><span>LAUNCHES</span></div>
+     <div class="stat"><strong>8.0</strong><span>VERSION</span></div>
+    </div>
+    <div class="heading">TRAINING TOOLS</div>
+
+    <div class="item">
+     <div><div class="name">Тренировки</div><div class="desc">Персональный режим</div></div>
+     <label class="switch"><input type="checkbox" data-id="training"><span class="track"></span></label>
+    </div>
+    <div class="item">
+     <div><div class="name">Таймер</div><div class="desc">Контроль времени</div></div>
+     <label class="switch"><input type="checkbox" data-id="timer"><span class="track"></span></label>
+    </div>
+    <div class="item">
+     <div><div class="name">Звуки</div><div class="desc">Звуки интерфейса</div></div>
+     <label class="switch"><input type="checkbox" data-id="sounds"><span class="track"></span></label>
+    </div>
+    <button onclick="launch()">START PANEL</button>
+   </div>
+
+   <div id="profile" class="page">
+    <div class="heading">PLAYER PROFILE</div>
+    <div class="card" style="text-align:center">
+     <img id="avatar" class="avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2330203f'/%3E%3Ccircle cx='50' cy='35' r='19' fill='%23c18aff'/%3E%3Cpath d='M15 100 Q20 60 50 60 Q80 60 85 100' fill='%23c18aff'/%3E%3C/svg%3E">
+     <button type="button" onclick="document.getElementById('photo').click()">CHOOSE AVATAR</button>
+     <input id="photo" type="file" accept="image/*">
+     <input id="nickname" type="text" placeholder="Введите никнейм">
+     <button onclick="saveProfile()">SAVE PROFILE</button>
+     <h3 id="savedName">VOID USER</h3>
+    </div>
+    <div class="card">
+     <div class="item"><span>Account</span><span>PERSONAL</span></div>
+     <div class="item"><span>Edition</span><span>ELITE</span></div>
+    </div>
+   </div>
+
+   <div id="settings" class="page">
+    <div class="heading">SETTINGS</div>
+    <div class="heading">COLOR THEMES</div>
+    <div class="themes">
+     <div class="theme" data-theme="purple" onclick="setTheme('purple')"><span class="dot" style="background:#a64aff"></span>PURPLE</div>
+     <div class="theme" data-theme="blue" onclick="setTheme('blue')"><span class="dot" style="background:#269dff"></span>BLUE</div>
+     <div class="theme" data-theme="red" onclick="setTheme('red')"><span class="dot" style="background:#ff416d"></span>RED</div>
+     <div class="theme" data-theme="green" onclick="setTheme('green')"><span class="dot" style="background:#22d69a"></span>GREEN</div>
+    </div>
+
+    <div class="item">
+     <div><div class="name">Неоновое свечение</div><div class="desc">Подсветка</div></div>
+     <label class="switch"><input type="checkbox" data-id="neon"><span class="track"></span></label>
+    </div>
+    <div class="item">
+     <div><div class="name">Анимации</div><div class="desc">Плавные переходы</div></div>
+     <label class="switch"><input type="checkbox" data-id="animations"><span class="track"></span></label>
+    </div>
+    <button onclick="resetSettings()">RESET SETTINGS</button>
+   </div>
+
+   <div id="about" class="page">
+    <div class="heading">ABOUT VOID</div>
+    <div class="card">
+     <h2 style="color:var(--accent)">VOID ELITE</h2>
+     <p style="font-size:12px;color:#b39ac7;line-height:1.8">
+      Version: 8.0<br>
+      Platform: iOS<br>
+      Type: Training Interface<br>
+      Status: Online
+     </p>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="footer">VOID ELITE · PERSONAL TRAINING INTERFACE</div>
+</div>
+
+<script>
+function openPage(id,el){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ el.classList.add('active');
+}
+
+function saveProfile(){
+ let name=document.getElementById('nickname').value.trim();
+ if(!name)return alert('Введите никнейм');
+ localStorage.setItem('void_name',name);
+ document.getElementById('savedName').textContent=name;
+}
+
+let name=localStorage.getItem('void_name')||'';
+document.getElementById('nickname').value=name;
+document.getElementById('savedName').textContent=name||'VOID USER';
+
+document.querySelectorAll('[data-id]').forEach(input=>{
+ let key='void7_'+input.dataset.id;
+ input.checked=localStorage.getItem(key)==='true';
+ input.addEventListener('change',()=>{
+  localStorage.setItem(key,input.checked);
+ });
+});
+
+let count=Number(localStorage.getItem('void_launches')||0);
+document.getElementById('launches').textContent=count;
+function launch(){
+ count++;
+ localStorage.setItem('void_launches',count);
+ document.getElementById('launches').textContent=count;
+ alert('VOID PANEL ONLINE');
+}
+
+document.getElementById('photo').addEventListener('change',function(){
+ const file=this.files[0];
+ if(!file)return;
+ if(file.size>2*1024*1024)return alert('Фото должно быть до 2 МБ');
+ const reader=new FileReader();
+ reader.onload=()=>{
+  document.getElementById('avatar').src=reader.result;
+  localStorage.setItem('void_avatar',reader.result);
+ };
+ reader.readAsDataURL(file);
+});
+const avatar=localStorage.getItem('void_avatar');
+if(avatar)document.getElementById('avatar').src=avatar;
+
+const themes={
+ purple:['#a64aff','#7133c9'],
+ blue:['#269dff','#1459bd'],
+ red:['#ff416d','#bd174b'],
+ green:['#22d69a','#087e62']
+};
+
+function setTheme(theme){
+ if(!themes[theme])return;
+ document.documentElement.style.setProperty('--accent',themes[theme][0]);
+ document.documentElement.style.setProperty('--accent2',themes[theme][1]);
+ document.documentElement.style.setProperty('--glow',themes[theme][0]+'55');
+ localStorage.setItem('void_theme',theme);
+ document.querySelectorAll('.theme').forEach(el=>{
+  el.classList.toggle('active',el.dataset.theme===theme);
+ });
+}
+setTheme(localStorage.getItem('void_theme')||'purple');
+
+function resetSettings(){
+ if(!confirm('Сбросить настройки?'))return;
+ document.querySelectorAll('[data-id]').forEach(input=>{
+  localStorage.removeItem('void7_'+input.dataset.id);
+  input.checked=false;
+ });
+ setTheme('purple');
+}
+
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+let particles=[];
+function resize(){
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+ particles=Array.from({length:45},()=>({
+  x:Math.random()*canvas.width,
+  y:Math.random()*canvas.height,
+  r:Math.random()*2+0.5,
+  speed:Math.random()*0.5+0.15
+ }));
+}
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ const color=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+ particles.forEach(p=>{
+  p.y-=p.speed;
+  if(p.y<0){p.y=canvas.height;p.x=Math.random()*canvas.width}
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fillStyle=color;
+  ctx.globalAlpha=.5;
+  ctx.fill();
+ });
+ ctx.globalAlpha=1;
+ requestAnimationFrame(animate);
+}
+resize();
+window.addEventListener('resize',resize);
+animate();
+</script>
+</body>
+</html>
+
